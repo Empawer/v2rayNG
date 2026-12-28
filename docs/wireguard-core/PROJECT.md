@@ -50,8 +50,8 @@
 |---|---|
 | dto/entities/ProfileItem.kt | فیلد `wgOptions` |
 | core/CoreOutboundBuilder.kt `toOutboundWireguard` | اگر `WgCore.proxyFor` مقدار داد، outbound از نوع SOCKS برگردان |
-| core/CoreConfigManager.kt `handleProxyChainResolvedOutbound` | تبدیل hop ها داخل `WgCore.xrayOnly` |
-| core/CoreServiceManager.kt | `wgSession`؛ ساخت config داخل `WgCore.collect` فقط برای پروفایل WIREGUARD؛ توقف در stop/خطا/reload |
+| core/CoreConfigManager.kt `handleProxyChainResolvedOutbound` | فقط آخرین entry (hop اول) با هسته ما؛ بقیه و اعضای Policy Group داخل `WgCore.xrayOnly` |
+| core/CoreServiceManager.kt | `wgSession`؛ ساخت config همیشه داخل `WgCore.collect`؛ توقف در stop/خطا/reload |
 | service/RealPingWorkerService.kt | هسته موقت برای تست پینگ |
 | fmt/WireguardFmt.kt | پارامتر `wgc` در لینک اشتراک |
 | ServerUiState.kt، ServerWireguardActivity.kt | فیلدها (موبایل) |
@@ -68,7 +68,9 @@
 - تست `readsEveryAddressOfAnAnswerWithTheSmallestTtl` داده غلط داشت (ANCOUNT=1 برای دو رکورد)؛ اصلاح شد.
 
 ## ۵. محدودیت‌ها
-- هسته ما فقط وقتی **خود پروفایل انتخاب‌شده** WireGuard باشد استفاده می‌شود؛ داخل Policy Group، Proxy Chain، زنجیره subscription، کانفیگ Custom و export کامل، Xray استفاده می‌شود.
+- هسته ما برای WireGuard تنها، یا WireGuard به‌عنوان **hop اول** زنجیره استفاده می‌شود (Prev proxy در subscription، یا عضو اول Proxy Chain)، حتی وقتی پروفایل انتخابی نوع دیگری است.
+- WireGuard در hop دوم به بعد، Policy Group، کانفیگ Custom و export کامل: Xray.
+- hop بعدی مبتنی بر UDP: بسته بزرگ‌تر از 1252 بایت دور ریخته می‌شود؛ WireGuard داخلی باید MTU=1200 داشته باشد.
 - finalMask پروفایل توسط هسته ما نادیده گرفته می‌شود.
 - حالت root جداگانه بررسی نشده است.
 
@@ -84,3 +86,8 @@
 4. تست پینگ لیست، تغییر Wi-Fi به داده همراه، قطع و وصل پشت‌سرهم.
 5. دکمه Chain و DNS Chain.
 6. برای نصب قبلی: Outbound Domain Resolution را دستی روی Do not resolve بگذار.
+
+## ۸. تاریخچه
+- نسخه اول روی گوشی کاربر تأیید شد (سرعت عالی).
+- اصلاح چین: هسته ما همراه پروفایل انتخابی روشن نمی‌شد (روی گوشی هنوز تأیید نشده).
+- build.yml: رمزهای امضا از طریق env و داخل کوتیشن خوانده می‌شوند (خطای exit 127).
