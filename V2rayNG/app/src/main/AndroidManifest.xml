@@ -432,6 +432,13 @@
                 android:resource="@xml/cache_paths" />
         </provider>
 
+        <!-- Chain proxy relay core. It runs in its own process so its native core shares nothing with the
+             profile core in :daemon, and it is bound by :daemon so it never outlives it. -->
+        <service
+            android:name=".service.ChainProxyService"
+            android:exported="false"
+            android:process=":chainproxy" />
+
     </application>
 
 </manifest>

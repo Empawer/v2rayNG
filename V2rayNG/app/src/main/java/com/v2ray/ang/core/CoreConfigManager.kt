@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.TextUtils
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.v2ray.ang.wgcore.WgCore
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.ConfigResult
 import com.v2ray.ang.dto.CoreConfigContext
@@ -315,9 +316,10 @@ object CoreConfigManager {
         existingTags: MutableSet<String>,
         v2rayConfig: V2rayConfig,
     ) {
-        val chainOutbounds = resolvedOutbound.resolvedEntries
-            .mapNotNull { convertProfile2Outbound(it) }
-            .toMutableList()
+        // A hop that dials through the next one cannot use our core, so chains keep Xray's WireGuard.
+        val chainOutbounds = WgCore.xrayOnly {
+            resolvedOutbound.resolvedEntries.mapNotNull { convertProfile2Outbound(it) }
+        }.toMutableList()
         if (chainOutbounds.isEmpty()) {
             LogUtil.w(AppConfig.TAG, "PROXYCHAIN resolved outbound '${resolvedOutbound.tag}' has no valid profiles, skipping")
             return

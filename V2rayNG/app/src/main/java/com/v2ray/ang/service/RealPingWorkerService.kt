@@ -1,6 +1,7 @@
 package com.v2ray.ang.service
 
 import android.content.Context
+import com.v2ray.ang.wgcore.WgCore
 import com.v2ray.ang.core.CoreConfigManager
 import com.v2ray.ang.core.CoreNativeManager
 import com.v2ray.ang.dto.RealPingEvent
@@ -123,12 +124,23 @@ class RealPingWorkerService(
             }
         }
 
-        val configResult = CoreConfigManager.getV2rayConfig4Speedtest(context, guid)
-        if (!configResult.status) {
-            return retFailure
-        }
+        // A WireGuard profile gets a temporary instance of our core for the duration of its test.
         return RealPingExecutionLimiter.run(config.configType) {
-            CoreNativeManager.measureOutboundDelay(configResult.content, SettingsManager.getDelayTestUrl())
+            val session = WgCore.newSession()
+            try {
+                val configResult = if (config.configType == EConfigType.WIREGUARD) {
+                    WgCore.collect(session) { CoreConfigManager.getV2rayConfig4Speedtest(context, guid) }
+                } else {
+                    CoreConfigManager.getV2rayConfig4Speedtest(context, guid)
+                }
+                if (configResult.status) {
+                    CoreNativeManager.measureOutboundDelay(configResult.content, SettingsManager.getDelayTestUrl())
+                } else {
+                    retFailure
+                }
+            } finally {
+                session.close()
+            }
         }
     }
 

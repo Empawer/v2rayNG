@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.tv.settings
 
+import com.v2ray.ang.wgcore.WgCore
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -85,6 +86,7 @@ internal fun TvSettingsRows.TvSettingsForm(
     var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, true)
 
     var ipv6Enabled by rememberMmkvBool(AppConfig.PREF_IPV6_ENABLED, false)
+    var wireguardCore by rememberMmkvString(WgCore.PREF, WgCore.CORE_OWN)
     var preferIpv6 by rememberMmkvBool(AppConfig.PREF_PREFER_IPV6, false)
     var sniffingEnabled by rememberMmkvBool(AppConfig.PREF_SNIFFING_ENABLED, true)
     var routeOnlyEnabled by rememberMmkvBool(AppConfig.PREF_ROUTE_ONLY_ENABLED, false)
@@ -294,6 +296,14 @@ internal fun TvSettingsRows.TvSettingsForm(
             onValueChanged = { hevTunRwTimeout = it }
         )
     }
+
+    ListRow(
+        titleRes = R.string.title_wireguard_core,
+        entries = listOf("WireGuard", "Xray"),
+        values = listOf(WgCore.CORE_OWN, WgCore.CORE_XRAY),
+        selectedValue = wireguardCore,
+        onSelected = { wireguardCore = it }
+    )
 
     GroupHeader(
         title = stringResource(R.string.title_core_settings),

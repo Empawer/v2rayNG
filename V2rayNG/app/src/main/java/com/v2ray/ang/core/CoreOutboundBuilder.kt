@@ -10,6 +10,7 @@ import com.v2ray.ang.enums.NetworkType
 import com.v2ray.ang.extension.isNotNullEmpty
 import com.v2ray.ang.extension.nullIfBlank
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.wgcore.WgCore
 import com.v2ray.ang.util.HttpUtil
 import com.v2ray.ang.util.JsonUtil
 import com.v2ray.ang.util.LogUtil
@@ -284,6 +285,19 @@ object CoreOutboundBuilder {
             rawDNS.filter { !it.contains(":") }
                 // falling back to the IPv4 entries of the default list
                 .ifEmpty { defaultDns.filter { !it.contains(":") } }
+        }
+
+        // Our own core: it runs next to Xray, and Xray reaches it through a local SOCKS5 proxy.
+        WgCore.proxyFor(profileItem, addresses, remotes)?.let { proxy ->
+            val socks = createInitOutbound(EConfigType.SOCKS)
+            socks?.settings?.let { settings ->
+                settings.address = AppConfig.LOOPBACK
+                settings.port = proxy.port
+                settings.level = AppConfig.DEFAULT_LEVEL
+                settings.user = proxy.user
+                settings.pass = proxy.password
+            }
+            return socks
         }
 
         outboundBean?.settings?.let { wireguard ->

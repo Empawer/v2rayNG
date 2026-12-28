@@ -105,7 +105,17 @@ android {
         )
     }
 
+    // libwgttl.so: sets the TTL of the decoy packets of our WireGuard core.
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/jni/Android.mk")
+        }
+    }
+
     packaging {
+        resources {
+            excludes += "META-INF/versions/**"
+        }
         jniLibs {
             useLegacyPackaging = true
         }
@@ -188,6 +198,7 @@ dependencies {
     implementation(libs.mmkv.static)
     implementation(libs.gson)
     implementation(libs.okhttp)
+    implementation(libs.bouncycastle) // our WireGuard core
 
     // Reactive and Utility Libraries
     implementation(libs.kotlinx.coroutines.android)

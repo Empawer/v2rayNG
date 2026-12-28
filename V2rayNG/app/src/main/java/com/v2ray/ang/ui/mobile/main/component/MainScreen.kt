@@ -36,6 +36,11 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.v2ray.ang.core.LauncherManager
+import com.v2ray.ang.ui.mobile.main.ChainDialog
+import com.v2ray.ang.ui.mobile.main.ChainRelayViewModel
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.vm.MainViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -60,6 +65,13 @@ fun MainScreen(
     val isDarkTheme = LocalDarkTheme.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val chainRelayViewModel: ChainRelayViewModel = viewModel()
+    var showChainDialog by remember { mutableStateOf(false) }
+    val chainRelayGuid by chainRelayViewModel.selectedGuid.collectAsStateWithLifecycle()
+    val chainEnabled by chainRelayViewModel.enabled.collectAsStateWithLifecycle()
+    val dnsChainEnabled by chainRelayViewModel.dnsEnabled.collectAsStateWithLifecycle()
+    val chainRelayOptions by chainRelayViewModel.options.collectAsStateWithLifecycle()
     var showSearch by rememberSaveable { mutableStateOf(false) }
     val searchQuery = uiState.searchQuery
     var showDelAllConfirm by remember { mutableStateOf(false) }
@@ -137,6 +149,22 @@ fun MainScreen(
     if (shareQRCodeBitmap != null) {
         QRCodeDialog(bitmap = shareQRCodeBitmap, onDismiss = { onAction(MainAction.DismissQRCodeDialog) })
     }
+    if (showChainDialog) {
+        ChainDialog(
+            options = chainRelayOptions,
+            initialEnabled = chainEnabled,
+            initialGuid = chainRelayGuid,
+            onConfirm = { enabled, guid ->
+                showChainDialog = false
+                // A running service restarts so the chain change applies to the current connection.
+                if (chainRelayViewModel.apply(enabled, guid)) LauncherManager.restartService(context)
+                // The dialog may also have changed the DNS chain, so the button reads the stored choice again.
+                chainRelayViewModel.syncState()
+            },
+            onDismiss = { showChainDialog = false }
+        )
+    }
+
     if (showSubscriptionUpdateDialog) {
         SubscriptionUpdateDialog(
             onLoadingStateChanged = { loading -> mainViewModel.setLoading(loading) },
@@ -175,6 +203,13 @@ fun MainScreen(
                     onSearchToggle = { show: Boolean -> showSearch = show },
                     onMenuClick = { scope.launch { drawerState.open() } },
                     onAction = onAction,
+                    chainActive = (chainEnabled && chainRelayGuid.isNotEmpty()) || dnsChainEnabled,
+                    onChainClick = {
+                        scope.launch {
+                            chainRelayViewModel.refreshOptions()
+                            showChainDialog = true
+                        }
+                    },
                     onMoreMenuAction = { action ->
                         when (action) {
                             MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)

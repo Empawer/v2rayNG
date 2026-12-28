@@ -58,6 +58,7 @@ internal class TvOutboundDraft(initialConfig: ProfileItem) {
     val xdriveSecrets = TextFieldState(initialConfig.xdriveSecrets ?: "")
     val xdriveExtra = TextFieldState(initialConfig.xdriveExtra ?: "")
     val finalMask = TextFieldState(initialConfig.finalMask ?: "")
+    var wgOptions by mutableStateOf(initialConfig.wgOptions)
     val seed = TextFieldState(initialConfig.seed ?: "")
     val kcpMtu = TextFieldState(initialConfig.kcpMtu?.toString() ?: "")
     val kcpTti = TextFieldState(initialConfig.kcpTti?.toString() ?: "")
@@ -126,6 +127,7 @@ internal class TvOutboundDraft(initialConfig: ProfileItem) {
             xdriveSecrets = if (isXdrive) xdriveSecrets.text.toString().nullIfBlank() else null,
             xdriveExtra = if (isXdrive) xdriveExtra.text.toString().nullIfBlank() else null,
             finalMask = finalMask.text.toString().nullIfBlank(),
+            wgOptions = if (isWireguard) wgOptions else null,
             seed = seed.text.toString().nullIfBlank(),
             kcpMtu = kcpMtu.text.toString().toIntOrNull(),
             kcpTti = kcpTti.text.toString().toIntOrNull(),

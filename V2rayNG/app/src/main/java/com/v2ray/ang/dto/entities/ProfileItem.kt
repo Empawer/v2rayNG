@@ -69,6 +69,8 @@ data class ProfileItem(
     var reserved: String? = null,
     var mtu: Int? = null,
     var remoteDNS: String? = null,
+    /** Settings of our own WireGuard core, see WgOptions; null means all defaults. */
+    var wgOptions: String? = null,
 
     var obfs: String? = null,
     var obfsPassword: String? = null,

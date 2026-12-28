@@ -1,5 +1,7 @@
 package com.v2ray.ang.ui.tv.server
 
+import com.v2ray.ang.wgcore.WgOptions
+import com.v2ray.ang.wgcore.WgCore
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -166,6 +168,14 @@ private fun TvOutboundFields.WireGuardFields(state: TvOutboundDraft) {
     Input(R.string.server_lab_final_mask, state.finalMask, multiline = true)
     Input(R.string.server_lab_remote_dns, state.remoteDNS,
         supportingText = stringResource(R.string.server_lab_remote_dns_hint, AppConfig.WIREGUARD_LOCAL_REMOTE_DNS))
+    // TV offers the three switches; the values are edited on a phone or arrive with the share link.
+    if (WgCore.isSelected()) {
+        val values = WgOptions.decode(state.wgOptions)
+        listOf("decoy" to R.string.wg_group_decoy, "fast" to R.string.wg_group_fast, "amnezia" to R.string.wg_group_amnezia)
+            .forEach { (key, label) ->
+                Toggle(label, values[key] == "1") { state.wgOptions = WgOptions.with(state.wgOptions, key, if (it) "1" else "0") }
+            }
+    }
 }
 
 @Composable

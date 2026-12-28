@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile.server
 
+import com.v2ray.ang.wgcore.WgCore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,7 +32,9 @@ class ServerWireguardActivity : BaseServerActivity() {
         ) {
             CommonBasicFields(uiState)
             WireguardProtocolFields(uiState)
-
+            if (WgCore.isSelected()) {
+                WgOptionsSection(uiState.wgOptions) { uiState.wgOptions = it }
+            }
         }
     }
 

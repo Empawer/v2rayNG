@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile
 
+import com.v2ray.ang.wgcore.WgCore
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -143,6 +144,7 @@ fun SettingsScreen(
     var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, true)
 
     var ipv6Enabled by rememberMmkvBool(AppConfig.PREF_IPV6_ENABLED, false)
+    var wireguardCore by rememberMmkvString(WgCore.PREF, WgCore.CORE_OWN)
     var preferIpv6 by rememberMmkvBool(AppConfig.PREF_PREFER_IPV6, false)
     var sniffingEnabled by rememberMmkvBool(AppConfig.PREF_SNIFFING_ENABLED, true)
     var routeOnlyEnabled by rememberMmkvBool(AppConfig.PREF_ROUTE_ONLY_ENABLED, false)
@@ -377,6 +379,14 @@ fun SettingsScreen(
                     onValueChanged = { hevTunRwTimeout = it }
                 )
             }
+
+            SettingsListItem(
+                title = stringResource(R.string.title_wireguard_core),
+                entries = listOf("WireGuard", "Xray"),
+                values = listOf(WgCore.CORE_OWN, WgCore.CORE_XRAY),
+                selectedValue = wireguardCore,
+                onSelected = { wireguardCore = it }
+            )
 
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_core_settings),

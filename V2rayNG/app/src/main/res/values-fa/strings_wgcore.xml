@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_wireguard_core">WireGuard Core</string>
+    <string name="wg_group_decoy">Decoy (QUIC)</string>
+    <string name="wg_group_fast">FastConnect</string>
+    <string name="wg_group_amnezia">AmneziaWG</string>
+    <string name="wg_group_general">عمومی</string>
+</resources>
