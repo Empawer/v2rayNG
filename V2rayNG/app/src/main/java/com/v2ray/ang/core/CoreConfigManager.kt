@@ -316,9 +316,15 @@ object CoreConfigManager {
         existingTags: MutableSet<String>,
         v2rayConfig: V2rayConfig,
     ) {
-        // A hop that dials through the next one cannot use our core, so chains keep Xray's WireGuard.
-        val chainOutbounds = WgCore.xrayOnly {
-            resolvedOutbound.resolvedEntries.mapNotNull { convertProfile2Outbound(it) }
+        // The last entry is the first hop: it dials the internet itself, so it can use our core and the
+        // other hops go through its local proxy. A hop that dials through another one keeps Xray's WireGuard.
+        val entries = resolvedOutbound.resolvedEntries
+        val chainOutbounds = entries.indices.mapNotNull { i ->
+            if (i == entries.lastIndex) {
+                convertProfile2Outbound(entries[i])
+            } else {
+                WgCore.xrayOnly { convertProfile2Outbound(entries[i]) }
+            }
         }.toMutableList()
         if (chainOutbounds.isEmpty()) {
             LogUtil.w(AppConfig.TAG, "PROXYCHAIN resolved outbound '${resolvedOutbound.tag}' has no valid profiles, skipping")
@@ -377,8 +383,11 @@ object CoreConfigManager {
         policyGroupBalancerTags: MutableMap<String, String>,
         balancerStrategies: MutableList<BalancerStrategy>,
     ) {
-        val memberPairs = resolvedOutbound.resolvedEntries.mapNotNull {
-            convertProfile2Outbound(it)?.let { ob -> ob to it.profile }
+        // Policy groups keep Xray's WireGuard: one engine per member would run all the time.
+        val memberPairs = WgCore.xrayOnly {
+            resolvedOutbound.resolvedEntries.mapNotNull {
+                convertProfile2Outbound(it)?.let { ob -> ob to it.profile }
+            }
         }
         if (memberPairs.isEmpty()) {
             LogUtil.w(AppConfig.TAG, "POLICYGROUP resolved outbound '${resolvedOutbound.tag}' has no valid member outbounds, skipping")

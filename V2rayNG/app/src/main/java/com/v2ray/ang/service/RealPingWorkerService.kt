@@ -124,15 +124,11 @@ class RealPingWorkerService(
             }
         }
 
-        // A WireGuard profile gets a temporary instance of our core for the duration of its test.
+        // WireGuard used by this profile (alone or in a chain) gets a temporary instance of our core.
         return RealPingExecutionLimiter.run(config.configType) {
             val session = WgCore.newSession()
             try {
-                val configResult = if (config.configType == EConfigType.WIREGUARD) {
-                    WgCore.collect(session) { CoreConfigManager.getV2rayConfig4Speedtest(context, guid) }
-                } else {
-                    CoreConfigManager.getV2rayConfig4Speedtest(context, guid)
-                }
+                val configResult = WgCore.collect(session) { CoreConfigManager.getV2rayConfig4Speedtest(context, guid) }
                 if (configResult.status) {
                     CoreNativeManager.measureOutboundDelay(configResult.content, SettingsManager.getDelayTestUrl())
                 } else {

@@ -141,11 +141,8 @@ object CoreServiceManager {
         stopWgCore()
         val session = WgCore.newSession()
         wgSession = session
-        val result = if (config.configType == EConfigType.WIREGUARD) {
-            WgCore.collect(session) { CoreConfigManager.getV2rayConfig(service, guid) }
-        } else {
-            CoreConfigManager.getV2rayConfig(service, guid)
-        }
+        // Always inside the session: the selected profile may only reach WireGuard through a chain.
+        val result = WgCore.collect(session) { CoreConfigManager.getV2rayConfig(service, guid) }
         LogUtil.d(AppConfig.TAG, result.content)
         if (!result.status) {
             error(result.errorMessage.ifBlank { "Failed to get V2Ray config" })
