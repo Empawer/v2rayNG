@@ -1,4 +1,5 @@
 [versions]
+bouncycastle = "1.78.1"
 agp = "9.5.3"
 desugarJdkLibs = "2.1.5"
 gradleLicensePlugin = "0.9.91"
@@ -24,6 +25,7 @@ tvMaterial = "1.1.0"
 reorderable = "3.1.0"
 coil = "3.7.0"
 [libraries]
+bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 gradle-license-plugin = { module = "com.jaredsburrows:gradle-license-plugin", version.ref = "gradleLicensePlugin" }
